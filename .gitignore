@@ -1,7 +1,21 @@
-node_modules/
-.env
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
 
-# Google Calendar json files
-credentials.json
-tokens/
-token.json
+# Node
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+backend/credentials.json
+backend/tokens/
+backend/token.json
+backend/**/token.json
+
+# OS / editor
+.DS_Store
+.vscode/

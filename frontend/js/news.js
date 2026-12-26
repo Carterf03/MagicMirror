@@ -1,4 +1,5 @@
 import api from './APIClient.js';
+import { clearGeneratedContent, startPolling } from './refresh.js';
 
 
 // // TESTING
@@ -16,17 +17,23 @@ import api from './APIClient.js';
 const eventsSection = document.querySelector('section#events');
 
 // API call to get top news stories for a specific category
-api.getNewsStories("politics").then(stories => {
+function renderNews(stories) {
+    clearGeneratedContent(eventsSection);
+
     // Creates a HTML div and p tag for the news headline
     // and adds it to the Event Section.
-    stories.forEach(story => {
+    stories.forEach((story) => {
         const div = document.createElement('div');
         const text = document.createElement('p');
         text.textContent = story.title;
-        // div.classList.add();
         div.appendChild(text);
         eventsSection.appendChild(div);
     });
-}).catch(err => {
-    console.log(err);
+}
+
+startPolling({
+    fetchData: () => api.getNewsStories('us'),
+    render: renderNews,
+    intervalMs: 15 * 60 * 1000,
+    label: 'News',
 });

@@ -1,6 +1,8 @@
 import HTTPClient from './HTTPClient.js';
 
-const BASE_API_PATH = 'http://localhost:5000'; // Flask default port
+// The browser talks only to Express. Express forwards /api requests to Flask.
+const BASE_API_PATH = '/api';
+
 
 // Calls HTTPClient to get the time and date
 const getTime = () => {
@@ -14,7 +16,7 @@ const getWeather = () => {
 
 // Calls HTTPClient to get news stories based off a category
 const getNewsStories = (category) => {
-    return HTTPClient.get(`${BASE_API_PATH}/newStories/${category}`);
+    return HTTPClient.get(`${BASE_API_PATH}/newStories/${encodeURIComponent(category)}`);
 };
 
 // Calls HTTPClient to get the users google calendar

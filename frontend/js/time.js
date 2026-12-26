@@ -69,8 +69,8 @@ function updateLocalClock() {
     datetimeSection.appendChild(h1);
 }
 
-// Update every second
-setInterval(updateLocalClock, 1000);
-
 // Initial call
 updateLocalClock();
+
+// Update every second
+setInterval(updateLocalClock, 1000);

@@ -1,36 +1,41 @@
-import os.path
+import os
+from pathlib import Path
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
-from googleapiclient.errors import HttpError
 
 SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = Path(__file__).resolve().parent
+
 
 def get_calendar_service():
-    creds = None
-    token_path = os.path.join(BASE_DIR, "tokens", "token.json")
-    creds_path = os.path.join(BASE_DIR, "credentials.json")
+    """Build a Calendar API client from a previously authorized token.
 
-    # Load existing credentials
-    if os.path.exists(token_path):
-        creds = Credentials.from_authorized_user_file(token_path, SCOPES)
+    Interactive OAuth is deliberately not performed by the running web server.
+    Run quickstart.py once during setup to create the token file.
+    """
+    token_path = Path(os.getenv("GOOGLE_TOKEN_PATH", BASE_DIR / "tokens" / "token.json"))
+    if not token_path.is_file():
+        raise RuntimeError(
+            f"Google Calendar token not found at {token_path}. "
+            "Run backend/quickstart.py once to authorize the calendar."
+        )
 
-    # If there are no (valid) credentials available, let the user log in.
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
+    creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
+
+    if not creds.valid:
+        if creds.expired and creds.refresh_token:
             creds.refresh(Request())
+            token_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary_path = token_path.with_suffix(token_path.suffix + ".tmp")
+            temporary_path.write_text(creds.to_json(), encoding="utf-8")
+            temporary_path.replace(token_path)
+            token_path.chmod(0o600)
         else:
-            flow = InstalledAppFlow.from_client_secrets_file(creds_path, SCOPES)
-            creds = flow.run_local_server(port=0)
-            # Save the credentials for the next run
-        with open(token_path, "w") as token:
-            token.write(creds.to_json())
+            raise RuntimeError(
+                "Google Calendar token is invalid or cannot be refreshed. "
+                "Run backend/quickstart.py again to re-authorize."
+            )
 
-    try:
-        return build("calendar", "v3", credentials=creds)
-
-    except HttpError as error:
-        print(f"An error occurred: {error}")
+    return build("calendar", "v3", credentials=creds, cache_discovery=False)

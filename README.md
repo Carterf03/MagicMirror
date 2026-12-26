@@ -26,6 +26,7 @@ MagicMirror/
 │   ├── app.js
 │   ├── home.html
 │   ├── package.json
+│   ├── package-lock.json
 │   └── js/
 ├── magic-mirror-start.sh
 └── README.md
@@ -70,23 +71,33 @@ outside the container.
 If you do not configure Google Calendar, the dashboard's calendar panel will
 retry and log the unavailable service; the rest of the dashboard can still run.
 
-### 3. Install and start the frontend
+### 3. Install the frontend
 
-In another terminal:
+Install dependencies:
 
 ```bash
 cd frontend
 npm ci
-npm start
 ```
 
-### 4. Start the backend
+## Start
+
+### 1. Start the backend (Terminal 1)
 
 In a separate terminal from the project root:
 
 ```bash
 source .venv/bin/activate
 python backend/main.py
+```
+
+### 2. Start the frontend (Terminal 2)
+
+In another terminal:
+
+```bash
+cd frontend
+npm start
 ```
 
 Open <http://localhost:3000>. The frontend makes same-origin requests to
